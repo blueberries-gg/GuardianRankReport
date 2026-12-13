@@ -1,22 +1,19 @@
 import { map, MapStore } from "nanostores";
 import {
-	BungieMembershipType,
-	DestinyComponentType,
+	type BungieMembershipType,
 	getProfile,
 	ServerResponse,
 	getHistoricalStatsForAccount,
-	DestinyStatsGroupType,
 	DestinyHistoricalStatsAccountResult,
 	getDestinyAggregateActivityStats,
 	DestinyRecordComponent,
-	DestinyRecordState,
 	DestinyCharacterComponent,
 	getDestinyEntityDefinition,
 	DestinyInventoryItemDefinition,
 	DestinyCollectibleComponent,
-	DestinyCollectibleState,
 	DestinyRecordDefinition,
 } from "bungie-api-ts/destiny2";
+import { BungieMembershipType as BungieMembershipTypeValues, DestinyComponentType, DestinyRecordState, DestinyCollectibleState, DestinyStatsGroupType } from "../utils/enums/BungieEnums";
 import { UserInfoCard, } from "bungie-api-ts/user";
 import { DestinyActivity } from "../utils/enums/DestinyActivities";
 import { ModeType } from "../utils/enums/ModeType";

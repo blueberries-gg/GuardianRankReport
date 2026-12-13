@@ -8,151 +8,6 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 ---
 
 <Layout title="Guardian Rank Report">
-	<script>
-		import { GetPlayerRelevantInformation, CurrentPlayerProfile } from "../stores/destinyPlayerData";
-		import html2canvas from "html2canvas";
-		import Toastify from 'toastify-js'
-		import "toastify-js/src/toastify.css"
-		let playerInfoPromise: Promise<boolean>;
-		window.addEventListener("DOMContentLoaded", async () => {
-			const url = new URL(window.location.href);
-			const params = new URLSearchParams(url.search);
-			const bungieNetMembershipIdName = "id";
-			const membershipTypeName = "type";
-			const bungieNetMembershipId = params.get(bungieNetMembershipIdName);
-			const membershipType = params.get(membershipTypeName);
-			playerInfoPromise = GetPlayerRelevantInformation(bungieNetMembershipId!,parseInt(membershipType!));
-		});
-		const button = document.querySelector("[data-screenshot-button]")!;
-
-
-		// Async/await method replacing toBlob() callback
-		async function getBlobFromCanvas(canvas : HTMLCanvasElement) {
-		return new Promise<Blob>((resolve, reject) => {
-			canvas.toBlob((blob) => {
-			if (blob) {
-				resolve(blob);
-			} else {
-				reject(new Error("Canvas toBlob failed"));
-			}
-			});
-		});
-		}
-
-		button.addEventListener("click", async (event) => {
-			if (playerInfoPromise == undefined) return;
-
-			if (!CurrentPlayerProfile.get().complete){
-				Toastify({
-					text: "Retry in a bit, while we get all the information",
-					duration: 3000,
-					close: false,
-					gravity: "bottom",
-					position: "center",
-					style: {
-						color: '#FFFFFF',
-						background: "#0F0F0F",
-						"border-radius": "40px"
-					},
-				}).showToast();
-				return;
-			}
-
-			Toastify({
-				text: "Generating image, screen may strech",
-				duration: 3000,
-				close: false,
-				gravity: "bottom",
-				position: "center",
-				style: {
-					color: '#FFFFFF',
-					background: "#0F0F0F",
-					"border-radius": "40px"
-				},
-			}).showToast();
-
-			if (!navigator.canShare) {
-				await playerInfoPromise;
-			}
-
-			let cards = document.getElementsByClassName("activityGroupCard");
-			for (let card of cards) {
-				(card as HTMLElement).style.minWidth = "535px"
-			}
-
-			let htmlCanvas = document.getElementById("shareCanvas") as HTMLCanvasElement;
-			const baseCanvas = await html2canvas(document.querySelector("#main-content")!, {allowTaint: true, backgroundColor: "#1a1c1d", useCORS: true, windowWidth: 1080, width:1080, logging: false, scale: 0.9, x: 0, y:0, scrollX: 0, scrollY: 0});
-			for (let card of cards) {
-				(card as HTMLElement).style.minWidth = ""
-			}
-			const canvas = document.createElement("canvas");
-			const canvasctx = canvas.getContext("2d")!;
-			canvas.width = baseCanvas.width;
-			canvas.height = baseCanvas.height;
-			canvasctx.drawImage(baseCanvas, 0, 0);
-			canvasctx.globalAlpha = 0.5;
-			canvasctx.drawImage((document.getElementById("logo") as HTMLImageElement)!, 3, canvas.height - 64);
-
-			try {
-				const fileName = `${CurrentPlayerProfile.get().info.UserCard.bungieGlobalDisplayName}#${("000" + CurrentPlayerProfile.get().info.UserCard.bungieGlobalDisplayNameCode).slice(-4)}.png`;
-				const blob = await getBlobFromCanvas(canvas);
-				// Write the data to the clipboard
-				const data = {
-					files: [
-					new File([blob], fileName, {
-						type: blob.type,
-					}),
-					]
-				};
-				if (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare(data)) {
-					await navigator.share(data);
-				}
-				else {
-					const data = [new ClipboardItem({ [blob.type]: blob })];
-					try {
-					// Write the data to the clipboard
-					await navigator.clipboard.write(data);
-					Toastify({
-						text: "Copied to Clipboard!",
-						duration: 3000,
-						close: false,
-						gravity: "bottom",
-						position: "center",
-						style: {
-							color: '#FFFFFF',
-							background: "#0F0F0F",
-							"border-radius": "40px"
-						},
-					}).showToast();
-					}
-					catch {
-						const image = canvas.toDataURL("image/png");//.replace("image/png", "image/octet-stream");
-						const imageDownloadElement = document.createElement("a");
-						//const UserInfo = CurrentPlayerProfile.get().info.UserCard;
-						//imageDownloadElement.setAttribute("download", fileName);
-						imageDownloadElement.setAttribute("href", image);
-						imageDownloadElement.setAttribute("target", "_blank");
-						imageDownloadElement.click();
-					}
-				}
-			} catch (error) {
-				Toastify({
-				text: JSON.stringify((error as Error).message),
-				duration: 3000,
-				close: false,
-				gravity: "bottom",
-				position: "center",
-				style: {
-					color: '#FFFFFF',
-					background: "#0F0F0F",
-					"border-radius": "40px"
-				},
-			}).showToast();
-			}
-		}
-		);
-
-	</script>
 	<div class="buttonShareContainer" data-html2canvas-ignore>
 		<button style="margin-left: auto;" data-screenshot-button class="btn-share">
 			<span class="btn-text">Share</span
@@ -218,13 +73,157 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 					</div>
 				</div>
 			</div>
-		</div>
 	</div>
-</div>
 <canvas style="display: none;" id="shareCanvas">
 
 </canvas>
 </Layout>
+
+<script>
+	import { GetPlayerRelevantInformation, CurrentPlayerProfile } from "../stores/destinyPlayerData";
+	import html2canvas from "html2canvas";
+	import Toastify from 'toastify-js'
+	import "toastify-js/src/toastify.css"
+	let playerInfoPromise: Promise<boolean>;
+	window.addEventListener("DOMContentLoaded", async () => {
+		const url = new URL(window.location.href);
+		const params = new URLSearchParams(url.search);
+		const bungieNetMembershipIdName = "id";
+		const membershipTypeName = "type";
+		const bungieNetMembershipId = params.get(bungieNetMembershipIdName);
+		const membershipType = params.get(membershipTypeName);
+		playerInfoPromise = GetPlayerRelevantInformation(bungieNetMembershipId!,parseInt(membershipType!));
+	});
+	const button = document.querySelector("[data-screenshot-button]")!;
+
+
+	// Async/await method replacing toBlob() callback
+	async function getBlobFromCanvas(canvas : HTMLCanvasElement) {
+	return new Promise<Blob>((resolve, reject) => {
+		canvas.toBlob((blob) => {
+		if (blob) {
+			resolve(blob);
+		} else {
+			reject(new Error("Canvas toBlob failed"));
+		}
+		});
+	});
+	}
+
+	button.addEventListener("click", async (event) => {
+		if (playerInfoPromise == undefined) return;
+
+		if (!CurrentPlayerProfile.get().complete){
+			Toastify({
+				text: "Retry in a bit, while we get all the information",
+				duration: 3000,
+				close: false,
+				gravity: "bottom",
+				position: "center",
+				style: {
+					color: '#FFFFFF',
+					background: "#0F0F0F",
+					"border-radius": "40px"
+				},
+			}).showToast();
+			return;
+		}
+
+		Toastify({
+			text: "Generating image, screen may strech",
+			duration: 3000,
+			close: false,
+			gravity: "bottom",
+			position: "center",
+			style: {
+				color: '#FFFFFF',
+				background: "#0F0F0F",
+				"border-radius": "40px"
+			},
+		}).showToast();
+
+		if (!navigator.canShare) {
+			await playerInfoPromise;
+		}
+
+		let cards = document.getElementsByClassName("activityGroupCard");
+		for (let card of cards) {
+			(card as HTMLElement).style.minWidth = "535px"
+		}
+
+		let htmlCanvas = document.getElementById("shareCanvas") as HTMLCanvasElement;
+		const baseCanvas = await html2canvas(document.querySelector("#main-content")!, {allowTaint: true, backgroundColor: "#1a1c1d", useCORS: true, windowWidth: 1080, width:1080, logging: false, scale: 0.9, x: 0, y:0, scrollX: 0, scrollY: 0});
+		for (let card of cards) {
+			(card as HTMLElement).style.minWidth = ""
+		}
+		const canvas = document.createElement("canvas");
+		const canvasctx = canvas.getContext("2d")!;
+		canvas.width = baseCanvas.width;
+		canvas.height = baseCanvas.height;
+		canvasctx.drawImage(baseCanvas, 0, 0);
+		canvasctx.globalAlpha = 0.5;
+		canvasctx.drawImage((document.getElementById("logo") as HTMLImageElement)!, 3, canvas.height - 64);
+
+		try {
+			const fileName = `${CurrentPlayerProfile.get().info.UserCard.bungieGlobalDisplayName}#${("000" + CurrentPlayerProfile.get().info.UserCard.bungieGlobalDisplayNameCode).slice(-4)}.png`;
+			const blob = await getBlobFromCanvas(canvas);
+			// Write the data to the clipboard
+			const data = {
+				files: [
+				new File([blob], fileName, {
+					type: blob.type,
+				}),
+				]
+			};
+			if (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare(data)) {
+				await navigator.share(data);
+			}
+			else {
+				const data = [new ClipboardItem({ [blob.type]: blob })];
+				try {
+				// Write the data to the clipboard
+				await navigator.clipboard.write(data);
+				Toastify({
+					text: "Copied to Clipboard!",
+					duration: 3000,
+					close: false,
+					gravity: "bottom",
+					position: "center",
+					style: {
+						color: '#FFFFFF',
+						background: "#0F0F0F",
+						"border-radius": "40px"
+					},
+				}).showToast();
+				}
+				catch {
+					const image = canvas.toDataURL("image/png");//.replace("image/png", "image/octet-stream");
+					const imageDownloadElement = document.createElement("a");
+					//const UserInfo = CurrentPlayerProfile.get().info.UserCard;
+					//imageDownloadElement.setAttribute("download", fileName);
+					imageDownloadElement.setAttribute("href", image);
+					imageDownloadElement.setAttribute("target", "_blank");
+					imageDownloadElement.click();
+				}
+			}
+		} catch (error) {
+			Toastify({
+			text: JSON.stringify((error as Error).message),
+			duration: 3000,
+			close: false,
+			gravity: "bottom",
+			position: "center",
+			style: {
+				color: '#FFFFFF',
+				background: "#0F0F0F",
+				"border-radius": "40px"
+			},
+		}).showToast();
+		}
+	}
+	);
+
+</script>
 
 <script src="../scripts/playerBadge.ts"></script>
 
@@ -299,10 +298,10 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 			outline-color: #d8d8d8;
 			outline-offset: 2px;
 			transition:
-				outline-offset calc(0 + 0.05)s cubic-bezier(0.69, 0, 0, 1) 0.05s,
-				outline-color calc(0 + 0.15)s linear 0.05s,
-				color calc(0 + 0.05)s linear 0.15s;
-				background-color calc(0 + 0)s;
+				outline-offset 0.05s cubic-bezier(0.69, 0, 0, 1) 0.05s,
+				outline-color 0.15s linear 0.05s,
+				color 0.05s linear 0.15s,
+				background-color 0s;
 
 		}
 	}
@@ -312,10 +311,10 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 		outline-color: #d8d8d8;
 		outline-offset: 2px;
 		transition:
-			outline-offset calc(0.25 + 0.05)s cubic-bezier(0.69, 0, 0, 1) 0.05s,
-			outline-color calc(0.25 + 0.15)s linear 0.05s,
-			color calc(0.25 + 0.05)s linear 0.15s,
-			background-color calc(0.25 + 0)s;
+			outline-offset 0.3s cubic-bezier(0.69, 0, 0, 1) 0.05s,
+			outline-color 0.4s linear 0.05s,
+			color 0.3s linear 0.15s,
+			background-color 0.25s;
 	}
 	}
 
@@ -343,10 +342,10 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 			outline-offset: 2px;
 			border-color: #ffffff;
 			transition:
-				outline-offset calc(0 + 0.05)s cubic-bezier(0.69, 0, 0, 1) 0.05s,
-				outline-color calc(0 + 0.15)s linear 0.05s,
+				outline-offset 0.05s cubic-bezier(0.69, 0, 0, 1) 0.05s,
+				outline-color 0.15s linear 0.05s,
 				border-color 0.125s cubic-bezier(0.69, 0, 0, 1),
-				color calc(0 + 0.05)s linear 0.15s;
+				color 0.05s linear 0.15s;
 
 		}
 	}
@@ -356,10 +355,10 @@ import { SolidDungeons, SolidGrandMasters, SolidExoticMissions, SolidRaids, Soli
 			outline-offset: 2px;
 			border-color: #ffffff;
 		transition:
-			outline-offset calc(0.25 + 0.05)s cubic-bezier(0.69, 0, 0, 1) 0.05s,
-			outline-color calc(0.25 + 0.15)s linear 0.05s,
+			outline-offset 0.3s cubic-bezier(0.69, 0, 0, 1) 0.05s,
+			outline-color 0.4s linear 0.05s,
 			border-color 0.125s cubic-bezier(0.69, 0, 0, 1),
-			color calc(0.25 + 0.05)s linear 0.15s;
+			color 0.3s linear 0.15s;
 	}
 }
 </style>

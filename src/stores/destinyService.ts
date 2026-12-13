@@ -1,4 +1,5 @@
-import { searchDestinyPlayerByBungieName, BungieMembershipType, HttpClientConfig, ServerResponse } from "bungie-api-ts/destiny2";
+import { searchDestinyPlayerByBungieName, type BungieMembershipType, HttpClientConfig, ServerResponse } from "bungie-api-ts/destiny2";
+import { BungieMembershipType as BungieMembershipTypeValues } from "../utils/enums/BungieEnums";
 import { ExactSearchRequest, searchByGlobalNamePost, UserSearchPrefixRequest } from "bungie-api-ts/user";
 import { atom } from "nanostores";
 import { IsDestinyResponseValid } from "../utils/destinyExtensions/APIExtensions";
@@ -67,7 +68,7 @@ function FetchErrorProcess(e: Error): Promise<any> {
 }
 
 async function GetPlayerMembershipByFullName(name: string, code: number) {
-	const usersResponse = await searchDestinyPlayerByBungieName($http, { membershipType: BungieMembershipType.All }, {
+	const usersResponse = await searchDestinyPlayerByBungieName($http, { membershipType: BungieMembershipTypeValues.All }, {
 		displayName: name,
 		displayNameCode: code,
 	} as ExactSearchRequest);

@@ -3,7 +3,6 @@ import { ModeType } from "../enums/ModeType";
 import { IPlayerActivity } from "../destinyActivities/activities"
 import { StringsKeysOf } from "../common"
 import { DestinyActivity } from "../enums/DestinyActivities";
-import { d } from "../../../dist/_astro/web.Dqc7ZEmp";
 
 export function PlayerActivitiesFilterActive(activities: IPlayerActivity[], active: boolean) {
 	return activities.filter((x) => x.isActive == active);
